@@ -7,7 +7,7 @@ import { TavilySearch } from "@langchain/tavily";
 import { IntegrationsService } from "../agent/integrations.service";
 import { toolForAction, validateExecutionPermission } from "../agent/action-policy";
 
-const actions = ["web.search", "gmail.search", "gmail.send", "gmail.draft", "gmail.reply", "calendar.list", "calendar.availability", "calendar.create", "calendar.update", "calendar.cancel", "instagram.caption", "instagram.publish"] as const;
+const actions = ["web.search", "gmail.list", "gmail.read", "gmail.thread", "gmail.search", "gmail.send", "gmail.draft", "gmail.reply", "gmail.forward", "calendar.list", "calendar.read", "calendar.search", "calendar.slots", "calendar.availability", "calendar.create", "calendar.update", "calendar.cancel", "instagram.profile", "instagram.posts", "instagram.caption", "instagram.publish"] as const;
 
 @Injectable()
 export class McpActionExecutor {

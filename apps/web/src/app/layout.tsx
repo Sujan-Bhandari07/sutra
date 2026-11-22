@@ -10,13 +10,13 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#09090B",
+  themeColor: "#171916",
   width: "device-width",
   initialScale: 1,
 };
 
 // Applies the saved theme before first paint to avoid a flash.
-const themeScript = `try{var t=localStorage.getItem('sutra-theme')||'dark';var r=t==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):t;document.documentElement.dataset.theme=r}catch(e){}`;
+const themeScript = `try{var t=localStorage.getItem('sutra-theme')||'light';var r=t==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):t;document.documentElement.dataset.theme=r}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

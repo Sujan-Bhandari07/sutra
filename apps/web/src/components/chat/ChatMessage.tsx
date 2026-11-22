@@ -82,7 +82,7 @@ function ChatMessageBase({ message }: { message: Message }) {
           </div>
         )}
         {message.content && (
-          <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-elevated px-4 py-2.5 text-[15px] leading-relaxed">
+          <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-lg rounded-br-sm bg-elevated px-4 py-2.5 text-[15px] leading-relaxed">
             {message.content}
           </div>
         )}

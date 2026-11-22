@@ -537,7 +537,10 @@ export class AppService implements OnModuleInit {
 
       stage = "account_lookup";
       const pagesResponse = await axios.get(`https://graph.facebook.com/${graphversion}/me/accounts`, {
-        params: { fields: "id,name,instagram_business_account{id,username,name}", access_token: longLivedToken },
+        params: {
+          fields: "id,name,instagram_business_account{id,username,name,profile_picture_url,biography,followers_count,follows_count,media_count}",
+          access_token: longLivedToken,
+        },
         timeout: 15000,
       });
       const pages = Array.isArray(pagesResponse.data.data) ? pagesResponse.data.data : [];
@@ -556,14 +559,25 @@ export class AppService implements OnModuleInit {
       }
       const dynamicAccountId = instagramAccounts[0];
       if (!dynamicAccountId?.id) throw new UnauthorizedException("Instagram account information is incomplete");
+      const page = pages.find((candidate: any) => candidate.instagram_business_account?.id === dynamicAccountId.id);
 
       const filters = { userid, provider: Providertype.instagram, provideraccountid: dynamicAccountId.id };
       let connection = await this.integrationmodel.findOne(filters).select("+tokens.accesstoken");
       connection ??= new this.integrationmodel({ ...filters, tokens: {} });
       connection.tokens ??= {} as never;
       connection.services = ["instagram"];
-      connection.account = { username: dynamicAccountId.username, displayname: dynamicAccountId.name };
+      connection.account = { username: dynamicAccountId.username, displayname: dynamicAccountId.name ?? dynamicAccountId.username };
       connection.scopes = this.INSTAGRAM_SCOPES;
+      connection.metadata = {
+        authMethod: "facebook_login",
+        facebookPageId: page?.id,
+        facebookPageName: page?.name,
+        profilePictureUrl: dynamicAccountId.profile_picture_url,
+        biography: dynamicAccountId.biography,
+        followersCount: dynamicAccountId.followers_count,
+        followsCount: dynamicAccountId.follows_count,
+        mediaCount: dynamicAccountId.media_count,
+      };
       if (longLivedToken) connection.tokens.accesstoken = protectOAuthToken(longLivedToken);
       connection.tokens.expiresat = expiresat;
       connection.status = EStatus.connected;
@@ -595,7 +609,12 @@ export class AppService implements OnModuleInit {
     return success("integrations found", { integrations: {
       gmail: { connected: Boolean(googleAccount?.services?.includes("gmail")), email: googleAccount?.account?.email ?? null, connectedAt: googleAccount?.connectedat ?? null },
       googlecalender: { connected: Boolean(googleAccount?.services?.includes("googlecalender")), email: googleAccount?.account?.email ?? null, connectedAt: googleAccount?.connectedat ?? null },
-      instagram: { connected: Boolean(instagramAccount?.services?.includes("instagram")), username: instagramAccount?.account?.username ?? null, connectedAt: instagramAccount?.connectedat ?? null },
+      instagram: {
+        connected: Boolean(instagramAccount?.services?.includes("instagram")),
+        username: instagramAccount?.account?.username ?? null,
+        connectedAt: instagramAccount?.connectedat ?? null,
+        profile: instagramAccount?.metadata ?? null,
+      },
     } });
   }
 

@@ -8,20 +8,29 @@ const parameterSchemas: Record<string, z.ZodTypeAny> = {
   none: z.object({}).strict(),
   "web.search": z.object({ query: z.string().max(500).optional() }).strict(),
   "gmail.search": z.object({ query: z.string().max(500).optional(), limit: z.number().int().min(1).max(25).optional() }).strict(),
+  "gmail.thread": z.object({ threadId: optionalString }).strict(),
+  "gmail.forward": z.object({ threadId: optionalString, to: emailList, cc: emailList, bcc: emailList, subject: optionalString, body: z.string().max(50000).optional() }).strict(),
   "gmail.send": z.object({ to: emailList, cc: emailList, bcc: emailList, subject: z.string().max(998).optional(), body: z.string().max(50000).optional() }).strict(),
   "gmail.draft": z.object({ to: emailList, cc: emailList, bcc: emailList, subject: z.string().max(998).optional(), body: z.string().max(50000).optional() }).strict(),
   "gmail.reply": z.object({ threadId: optionalString, subject: optionalString, body: z.string().max(50000).optional() }).strict(),
   "calendar.list": z.object({ calendarId: optionalString, timeMin: optionalString, timeMax: optionalString, query: z.string().max(500).optional(), limit: z.number().int().min(1).max(100).optional() }).strict(),
+  "calendar.read": z.object({ eventId: optionalString, calendarId: optionalString }).strict(),
+  "calendar.search": z.object({ query: z.string().max(500).optional(), timeMin: optionalString, timeMax: optionalString, calendarId: optionalString, limit: z.number().int().min(1).max(100).optional() }).strict(),
+  "calendar.slots": z.object({ start: optionalString, end: optionalString, timeZone: optionalString, durationMinutes: z.number().positive().max(1440).optional(), calendarIds: z.array(z.string()).max(20).optional() }).strict(),
   "calendar.availability": z.object({ start: optionalString, end: optionalString, timeZone: optionalString, calendarIds: z.array(z.string()).max(20).optional() }).strict(),
   "calendar.create": z.object({ summary: z.string().max(300).optional(), description: z.string().max(8000).optional(), start: timeSchema.optional(), end: timeSchema.optional(), durationMinutes: z.number().positive().max(1440).optional(), attendees: z.array(z.string()).max(50).optional(), location: z.string().max(500).optional(), meet: z.boolean().optional() }).strict(),
   "calendar.update": z.object({ eventId: optionalString, calendarId: optionalString, summary: z.string().max(300).optional(), description: z.string().max(8000).optional(), start: timeSchema.optional(), end: timeSchema.optional(), attendees: z.array(z.string()).max(50).optional(), location: z.string().max(500).optional() }).strict(),
   "calendar.cancel": z.object({ eventId: optionalString, calendarId: optionalString }).strict(),
+  "gmail.list": z.object({ limit: z.number().int().min(1).max(25).optional() }).strict(),
+  "gmail.read": z.object({ messageId: optionalString }).strict(),
   "instagram.caption": z.object({ caption: z.string().max(2200).optional(), hashtags: z.array(z.string().max(100)).max(30).optional() }).strict(),
+  "instagram.profile": z.object({}).strict(),
+  "instagram.posts": z.object({ limit: z.number().int().min(1).max(100).optional(), after: optionalString }).strict(),
   "instagram.publish": z.object({ assetId: optionalString, caption: z.string().max(2200).optional(), hashtags: z.array(z.string().max(100)).max(30).optional() }).strict(),
 };
 
 export const MUTATING_ACTIONS = new Set([
-  "gmail.send", "gmail.draft", "gmail.reply", "calendar.create", "calendar.update", "calendar.cancel", "instagram.publish",
+  "gmail.send", "gmail.reply", "gmail.forward", "calendar.create", "calendar.update", "calendar.cancel", "instagram.publish",
 ]);
 
 export function toolForAction(action: string): string | null {
@@ -60,7 +69,12 @@ export function validatePlannedAction(action: PlannedAction, assignedTools: stri
 
   if (operation === "web.search" && !text("query")) return ask("What would you like me to search for?");
   if (operation === "gmail.search" && !text("query")) return ask("What should I look for in your Gmail?");
+  if (operation === "gmail.read" && !text("messageId")) return ask("Which email should I read? Please search for or select the email first.");
+  if (operation === "gmail.thread" && !text("threadId")) return ask("Which email conversation should I read? Please search for or select the thread first.");
   if (operation === "calendar.list" && !text("timeMin")) return ask("What date or date range should I check on your calendar?");
+  if (operation === "calendar.read" && !text("eventId")) return ask("Which calendar event should I read? Please search for or select the event first.");
+  if (operation === "calendar.search" && !text("query")) return ask("What event title or attendee should I search for?");
+  if (operation === "calendar.slots" && (!text("start") || !text("end"))) return ask("What date range should I check for available meeting times?");
   if (operation === "calendar.availability" && (!text("start") || !text("end") || !text("timeZone"))) return ask("What time range and time zone should I check for availability?");
   if (operation === "instagram.caption" && !text("caption")) return ask("What should the Instagram caption be about?");
 
@@ -82,6 +96,15 @@ export function validatePlannedAction(action: PlannedAction, assignedTools: stri
     if (!knownReferences.includes(text("threadId"))) return ask("Please search for or select the email thread you want me to reply to.");
     if (!text("body")) return ask("What should the reply say?");
   }
+  if (operation === "gmail.forward") {
+    if (!text("threadId")) return ask("Which email thread should I forward?");
+    if (!knownReferences.includes(text("threadId"))) return ask("Please search for or select the email thread you want me to forward.");
+    const recipients = Array.isArray(parameters.to) ? parameters.to : typeof parameters.to === "string" ? [parameters.to] : [];
+    if (!recipients.length) return ask("Who should I forward this email to?");
+    if (recipients.some((recipient) => typeof recipient !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient.trim()))) {
+      return ask("Please provide a valid recipient email address.");
+    }
+  }
   if (operation === "calendar.create") {
     if (!text("summary")) return ask("What should I call this meeting?");
     const titleWasProvided = userMessage.toLowerCase().includes(text("summary").toLowerCase()) || /\b(?:title|call|name)\s+(?:it|the meeting|the event)\b/i.test(userMessage);
@@ -90,8 +113,9 @@ export function validatePlannedAction(action: PlannedAction, assignedTools: stri
     const end = parameters.end as Record<string, unknown> | undefined;
     if (!start?.dateTime || !end?.dateTime) return ask("What date and start time should I use, and how long should the meeting be?");
     if (parameters.durationMinutes === undefined || parameters.durationMinutes === null || !Number.isFinite(Number(parameters.durationMinutes)) || Number(parameters.durationMinutes) <= 0) return ask("How long should the meeting be?");
-    if (!start.timeZone || !end.timeZone || start.timeZone !== end.timeZone) return ask("Which time zone should I use for this meeting?");
-    if (userTimeZone && start.timeZone !== userTimeZone) return ask(`I have your time zone as ${userTimeZone}. Should I schedule it in that time zone?`);
+    if (!start.timeZone) start.timeZone = userTimeZone || "Asia/Kathmandu";
+    if (!end.timeZone) end.timeZone = String(start.timeZone);
+    if (start.timeZone !== end.timeZone) return ask("Which time zone should I use for this meeting?");
     if (!durationWasSpecified) return ask("How long should the meeting be?");
     const startMs = Date.parse(String(start.dateTime));
     const endMs = Date.parse(String(end.dateTime));
@@ -159,6 +183,7 @@ export function approvalSummary(action: string, parameters: Record<string, unkno
   switch (action) {
     case "gmail.send": return `Send email to ${String(parameters.to)} with subject “${String(parameters.subject)}”.`;
     case "gmail.reply": return `Reply to the selected email thread with subject “${String(parameters.subject ?? "Reply") }”.`;
+    case "gmail.forward": return `Forward the selected email thread to ${String(parameters.to)}.`;
     case "gmail.draft": return `Create a Gmail draft to ${String(parameters.to)} with subject “${String(parameters.subject)}”.`;
     case "calendar.create": return `Create “${String(parameters.summary)}” from ${String((parameters.start as any)?.dateTime)} to ${String((parameters.end as any)?.dateTime)} (${String((parameters.start as any)?.timeZone)}).`;
     case "calendar.update": return `Update calendar event ${String(parameters.eventId)} with the displayed changes.`;

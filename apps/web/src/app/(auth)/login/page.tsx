@@ -8,24 +8,11 @@ export const metadata: Metadata = { title: "Log in" };
 export default function LoginPage() {
   return (
     <div className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-6 py-12">
-      {/* One quiet thread running down the page: the product's only flourish. */}
-      <svg
-        aria-hidden
-        className="pointer-events-none absolute inset-y-0 left-1/2 h-full w-[600px] -translate-x-1/2 text-primary opacity-[0.14]"
-        viewBox="0 0 600 900"
-        preserveAspectRatio="xMidYMid slice"
-        fill="none"
-      >
-        <path
-          d="M300 -20 C 300 120, 120 160, 190 300 S 470 420, 400 560 S 230 700, 300 920"
-          stroke="currentColor"
-          strokeWidth="1"
-        />
-      </svg>
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
 
       <main className="relative z-10 flex w-full max-w-[360px] flex-col items-center text-center">
         <Logo className="mb-10" />
-        <h1 className="text-balance text-[28px] font-semibold leading-tight tracking-tight">Agents that do the work</h1>
+        <h1 className="text-balance font-editorial text-[38px] leading-tight tracking-tight">Agents that do the work</h1>
         <p className="mt-3 text-pretty text-[15px] leading-relaxed text-secondary">
           Build AI agents with their own instructions, connect Gmail, Google Calendar, and Instagram, and hand off the
           routine tasks.

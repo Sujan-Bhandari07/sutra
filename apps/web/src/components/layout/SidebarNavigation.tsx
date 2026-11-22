@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Activity, Bot, MessageSquare, PlusCircle, Plug, Settings, type LucideIcon } from "lucide-react";
+import { Activity, Bot, LayoutDashboard, MessageSquare, PlusCircle, Plug, Settings, type LucideIcon } from "lucide-react";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { cn } from "@/lib/utils";
 
@@ -14,6 +14,7 @@ interface NavItem {
 }
 
 export const PRIMARY_NAV: NavItem[] = [
+  { href: "/dashboard", label: "Overview", icon: LayoutDashboard, isActive: (p) => p.startsWith("/dashboard") },
   { href: "/chat", label: "Chat", icon: MessageSquare, isActive: (p) => p.startsWith("/chat") },
   {
     href: "/agents",

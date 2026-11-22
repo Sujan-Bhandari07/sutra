@@ -46,15 +46,24 @@ export class IntegrationsService {
     try {
       switch (action) {
         case "web.search": throw new ServiceUnavailableException("Web search must run through the MCP search tool");
+        case "gmail.list": return await this.listEmail(userid, input);
+        case "gmail.read": return await this.readEmail(userid, input);
+        case "gmail.thread": return await this.readThread(userid, input);
         case "gmail.search": return await this.searchEmail(userid, input);
         case "gmail.send": return await this.sendEmail(userid, input);
         case "gmail.draft": return await this.draftEmail(userid, input);
         case "gmail.reply": return await this.replyEmail(userid, input);
+        case "gmail.forward": return await this.forwardEmail(userid, input);
         case "calendar.list": return await this.listEvents(userid, input);
+        case "calendar.read": return await this.readEvent(userid, input);
+        case "calendar.search": return await this.searchEvents(userid, input);
+        case "calendar.slots": return await this.findAvailableSlots(userid, input);
         case "calendar.availability": return await this.checkAvailability(userid, input);
         case "calendar.create": return await this.createEvent(userid, input);
         case "calendar.update": return await this.updateEvent(userid, input);
         case "calendar.cancel": return await this.cancelEvent(userid, input);
+        case "instagram.profile": return await this.instagramProfile(userid);
+        case "instagram.posts": return await this.instagramPosts(userid, input);
         case "instagram.publish": return await this.publishInstagram(userid, input);
         case "instagram.caption": return { caption: String(input.caption ?? ""), hashtags: Array.isArray(input.hashtags) ? input.hashtags : [] };
         default: throw new ServiceUnavailableException(`Unsupported external action: ${action}`);
@@ -86,6 +95,53 @@ export class IntegrationsService {
       return { id, threadId: message.data.threadId, snippet: message.data.snippet, headers: message.data.payload?.headers ?? [], body };
     }));
     return { messages: messages.filter(Boolean) };
+  }
+
+  private async listEmail(userid: string, input: ActionInput) {
+    const gmail = google.gmail({ version: "v1", auth: await this.googleClient(userid, "gmail") });
+    const limit = Math.min(Math.max(Number(input.limit ?? 10), 1), 25);
+    const found = await gmail.users.messages.list({ userId: "me", maxResults: limit });
+    const messages = await Promise.all((found.data.messages ?? []).slice(0, limit).map(async ({ id }) => {
+      if (!id) return null;
+      const message = await gmail.users.messages.get({ userId: "me", id, format: "full" });
+      return {
+        id,
+        threadId: message.data.threadId,
+        snippet: message.data.snippet,
+        headers: message.data.payload?.headers ?? [],
+        body: this.plainText(message.data.payload).slice(0, 6000),
+      };
+    }));
+    return { messages: messages.filter(Boolean) };
+  }
+
+  private async readEmail(userid: string, input: ActionInput) {
+    if (!String(input.messageId ?? "").trim()) throw new ServiceUnavailableException("An email message ID is required");
+    const gmail = google.gmail({ version: "v1", auth: await this.googleClient(userid, "gmail") });
+    const message = await gmail.users.messages.get({ userId: "me", id: String(input.messageId), format: "full" });
+    return {
+      id: message.data.id,
+      threadId: message.data.threadId,
+      snippet: message.data.snippet,
+      headers: message.data.payload?.headers ?? [],
+      body: this.plainText(message.data.payload),
+    };
+  }
+
+  private async readThread(userid: string, input: ActionInput) {
+    if (!String(input.threadId ?? "").trim()) throw new ServiceUnavailableException("A Gmail thread ID is required");
+    const gmail = google.gmail({ version: "v1", auth: await this.googleClient(userid, "gmail") });
+    const thread = await gmail.users.threads.get({ userId: "me", id: String(input.threadId), format: "full" });
+    return {
+      id: thread.data.id,
+      snippet: thread.data.snippet,
+      messages: (thread.data.messages ?? []).map((message) => ({
+        id: message.id,
+        snippet: message.snippet,
+        headers: message.payload?.headers ?? [],
+        body: this.plainText(message.payload),
+      })),
+    };
   }
 
   private plainText(part?: { mimeType?: string | null; body?: { data?: string | null } | null; parts?: any[] | null }): string {
@@ -153,10 +209,61 @@ export class IntegrationsService {
     return this.sendEmail(userid, input);
   }
 
+  private async forwardEmail(userid: string, input: ActionInput) {
+    if (!input.threadId) throw new ServiceUnavailableException("Forward needs an email thread ID");
+    if (!this.addresses(input.to).length) throw new ServiceUnavailableException("Forward needs at least one recipient");
+    const gmail = google.gmail({ version: "v1", auth: await this.googleClient(userid, "gmail") });
+    const thread = await gmail.users.threads.get({ userId: "me", id: String(input.threadId), format: "full" });
+    const latest = thread.data.messages?.at(-1);
+    const headers = new Map((latest?.payload?.headers ?? []).map((header) => [String(header.name ?? "").toLowerCase(), String(header.value ?? "")]));
+    const originalSubject = String(input.subject ?? headers.get("subject") ?? "");
+    input.subject = /^fwd:/i.test(originalSubject) ? originalSubject : `Fwd: ${originalSubject}`;
+    input.body = String(input.body ?? "").trim() || "Forwarding this email:";
+    const originalBody = this.plainText(latest?.payload).slice(0, 5000);
+    if (originalBody) input.body = `${input.body}\n\n---------- Forwarded message ----------\n${headers.get("from") ?? ""}\n${headers.get("date") ?? ""}\nSubject: ${headers.get("subject") ?? ""}\n\n${originalBody}`;
+    return this.sendEmail(userid, input);
+  }
+
   private async listEvents(userid: string, input: ActionInput) {
     const calendar = google.calendar({ version: "v3", auth: await this.googleClient(userid, "googlecalender") });
     const response = await calendar.events.list({ calendarId: String(input.calendarId ?? "primary"), timeMin: input.timeMin, timeMax: input.timeMax, q: input.query, maxResults: Math.min(Number(input.limit ?? 25), 100), singleEvents: true, orderBy: "startTime" });
     return { events: (response.data.items ?? []).map((event) => ({ id: event.id, summary: event.summary, description: event.description, start: event.start, end: event.end, attendees: event.attendees, htmlLink: event.htmlLink, meetLink: event.hangoutLink })) };
+  }
+
+  private async readEvent(userid: string, input: ActionInput) {
+    if (!String(input.eventId ?? "").trim()) throw new ServiceUnavailableException("A calendar event ID is required");
+    const calendar = google.calendar({ version: "v3", auth: await this.googleClient(userid, "googlecalender") });
+    const response = await calendar.events.get({ calendarId: String(input.calendarId ?? "primary"), eventId: String(input.eventId) });
+    return {
+      id: response.data.id,
+      summary: response.data.summary,
+      description: response.data.description,
+      start: response.data.start,
+      end: response.data.end,
+      attendees: response.data.attendees,
+      location: response.data.location,
+      htmlLink: response.data.htmlLink,
+      meetLink: response.data.hangoutLink ?? response.data.conferenceData?.entryPoints?.[0]?.uri,
+    };
+  }
+
+  private async searchEvents(userid: string, input: ActionInput) {
+    if (!String(input.query ?? "").trim()) throw new ServiceUnavailableException("A calendar event search query is required");
+    const calendar = google.calendar({ version: "v3", auth: await this.googleClient(userid, "googlecalender") });
+    const response = await calendar.events.list({
+      calendarId: String(input.calendarId ?? "primary"),
+      q: String(input.query),
+      timeMin: input.timeMin,
+      timeMax: input.timeMax,
+      maxResults: Math.min(Number(input.limit ?? 25), 100),
+      singleEvents: true,
+      orderBy: "startTime",
+    });
+    return { events: (response.data.items ?? []).map((event) => ({
+      id: event.id, summary: event.summary, description: event.description,
+      start: event.start, end: event.end, attendees: event.attendees,
+      htmlLink: event.htmlLink, meetLink: event.hangoutLink,
+    })) };
   }
 
   private async checkAvailability(userid: string, input: ActionInput) {
@@ -169,6 +276,37 @@ export class IntegrationsService {
       items: (Array.isArray(input.calendarIds) && input.calendarIds.length ? input.calendarIds : ["primary"]).map((id) => ({ id: String(id) })),
     } });
     return { calendars: response.data.calendars ?? {}, timeMin: response.data.timeMin, timeMax: response.data.timeMax };
+  }
+
+  private async findAvailableSlots(userid: string, input: ActionInput) {
+    const durationMinutes = Math.min(Math.max(Number(input.durationMinutes ?? 60), 15), 1440);
+    const start = new Date(String(input.start ?? ""));
+    const end = new Date(String(input.end ?? ""));
+    if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime()) || end <= start) {
+      throw new ServiceUnavailableException("Available-slot search needs a valid time range");
+    }
+    const timeZone = String(input.timeZone ?? "Asia/Kathmandu");
+    try { new Intl.DateTimeFormat("en", { timeZone }); }
+    catch { throw new ServiceUnavailableException("Calendar timezone must be a valid IANA timezone"); }
+    const availability = await this.checkAvailability(userid, {
+      start: start.toISOString(), end: end.toISOString(), timeZone,
+      calendarIds: input.calendarIds,
+    });
+    const calendars = availability.calendars as Record<string, { busy?: Array<{ start?: string; end?: string }> }>;
+    const busy = Object.values(calendars).flatMap((calendar) => calendar.busy ?? []);
+    const durationMs = durationMinutes * 60_000;
+    const slots: Array<{ start: string; end: string }> = [];
+    for (let cursor = start.getTime(); cursor + durationMs <= end.getTime(); cursor += 30 * 60_000) {
+      const slotEnd = cursor + durationMs;
+      if (!busy.some((event) => cursor < Date.parse(String(event.end ?? "")) && slotEnd > Date.parse(String(event.start ?? "")))) {
+        slots.push({
+          start: new Date(cursor).toLocaleString("en-US", { timeZone }),
+          end: new Date(slotEnd).toLocaleString("en-US", { timeZone }),
+        });
+        if (slots.length >= 10) break;
+      }
+    }
+    return { timeZone, durationMinutes, slots };
   }
 
   private validateEventTimes(input: ActionInput) {
@@ -239,6 +377,86 @@ export class IntegrationsService {
     const calendar = google.calendar({ version: "v3", auth: await this.googleClient(userid, "googlecalender") });
     await calendar.events.delete({ calendarId: String(input.calendarId ?? "primary"), eventId: String(input.eventId), sendUpdates: "all" });
     return { id: input.eventId, status: "cancelled" };
+  }
+
+  private async instagramConnection(userid: string) {
+    const integration = await this.integrations.findOne({ userid, provider: Providertype.instagram, status: EStatus.connected }).select("+tokens.accesstoken");
+    if (!integration?.tokens?.accesstoken || !integration.provideraccountid) {
+      throw new NotFoundException("Connect Instagram first");
+    }
+    if (!integration.tokens.accesstoken.startsWith("v1.")) {
+      integration.tokens.accesstoken = protectOAuthToken(integration.tokens.accesstoken);
+      await integration.save();
+    }
+    if (integration.tokens.expiresat && integration.tokens.expiresat.getTime() < Date.now() + 7 * 86400000) {
+      try {
+        const refreshed = await axios.get(`https://graph.facebook.com/${process.env.INSTAGRAM_GRAPH_VERSION ?? "v27.0"}/oauth/access_token`, { params: {
+          grant_type: "fb_exchange_token",
+          client_id: process.env.INSTAGRAM_APP_ID,
+          client_secret: process.env.INSTAGRAM_CLIENT_SECRET || process.env.INSTAGRAM_APP_SECRET,
+          fb_exchange_token: revealOAuthToken(integration.tokens.accesstoken),
+        }, timeout: 15000 });
+        if (!refreshed.data.access_token) throw new Error("No refreshed Instagram access token returned");
+        integration.tokens.accesstoken = protectOAuthToken(refreshed.data.access_token);
+        integration.tokens.expiresat = refreshed.data.expires_in
+          ? new Date(Date.now() + Number(refreshed.data.expires_in) * 1000)
+          : integration.tokens.expiresat;
+        await integration.save();
+      } catch {
+        throw new ServiceUnavailableException("Instagram access expired. Reconnect the account to continue.");
+      }
+    }
+    return integration;
+  }
+
+  private async instagramProfile(userid: string) {
+    const integration = await this.instagramConnection(userid);
+    const version = process.env.INSTAGRAM_GRAPH_VERSION ?? "v27.0";
+    const response = await axios.get(`https://graph.facebook.com/${version}/${integration.provideraccountid}`, {
+      params: {
+        fields: "id,username,name,profile_picture_url,biography,followers_count,follows_count,media_count",
+        access_token: revealOAuthToken(integration.tokens.accesstoken),
+      },
+      timeout: 15000,
+    });
+    return {
+      id: response.data.id,
+      username: response.data.username,
+      name: response.data.name,
+      profilePictureUrl: response.data.profile_picture_url,
+      biography: response.data.biography,
+      followersCount: response.data.followers_count,
+      followsCount: response.data.follows_count,
+      mediaCount: response.data.media_count,
+    };
+  }
+
+  private async instagramPosts(userid: string, input: ActionInput) {
+    const integration = await this.instagramConnection(userid);
+    const version = process.env.INSTAGRAM_GRAPH_VERSION ?? "v27.0";
+    const limit = Math.min(Math.max(Number(input.limit ?? 25), 1), 100);
+    const response = await axios.get(`https://graph.facebook.com/${version}/${integration.provideraccountid}/media`, {
+      params: {
+        fields: "id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,username",
+        limit,
+        ...(String(input.after ?? "").trim() ? { after: String(input.after).trim() } : {}),
+        access_token: revealOAuthToken(integration.tokens.accesstoken),
+      },
+      timeout: 15000,
+    });
+    return {
+      posts: Array.isArray(response.data.data) ? response.data.data.map((post: Record<string, unknown>) => ({
+        id: post.id,
+        caption: post.caption,
+        mediaType: post.media_type,
+        mediaUrl: post.media_url,
+        thumbnailUrl: post.thumbnail_url,
+        permalink: post.permalink,
+        timestamp: post.timestamp,
+        username: post.username,
+      })) : [],
+      paging: response.data.paging ?? null,
+    };
   }
 
   private async publishInstagram(userid: string, input: ActionInput) {

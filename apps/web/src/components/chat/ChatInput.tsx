@@ -40,10 +40,10 @@ export function ChatInput() {
         <div
           {...getRootProps()}
           className={cn(
-            "relative rounded-2xl border border-border bg-surface transition-colors focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-primary/15",
+            "relative rounded-xl border border-border bg-surface shadow-[0_10px_35px_rgba(30,30,24,0.06)] transition-colors focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-primary/15",
           )}
         >
-          <input {...getInputProps()} aria-label="Attach files" />
+          <input {...getInputProps()} aria-label="Attach files " />
           <DropOverlay active={isDragActive} />
 
           {attachments.length > 0 && (

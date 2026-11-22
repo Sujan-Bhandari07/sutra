@@ -184,7 +184,7 @@ export function AppSidebar() {
     <aside
       className={cn(
         "relative hidden shrink-0 border-r border-border bg-sidebar transition-[width] duration-200 ease-out md:block",
-        collapsed ? "w-16" : "w-[264px]",
+        collapsed ? "w-16" : "w-[248px]",
       )}
     >
       <SidebarBody collapsed={collapsed} />

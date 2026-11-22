@@ -46,6 +46,7 @@ export async function listIntegrations(): Promise<Integration[]> {
       connected: Boolean(item.connected),
       account: item.email ?? item.username ?? undefined,
       connectedAt: item.connectedAt ? new Date(item.connectedAt).toISOString() : undefined,
+      ...(tool === "instagram" && item.profile ? { profile: item.profile } : {}),
     };
   });
 }

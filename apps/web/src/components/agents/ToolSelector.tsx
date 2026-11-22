@@ -34,8 +34,8 @@ export function ToolSelector({
             <li
               key={id}
               className={cn(
-                "flex items-center gap-2 rounded-xl border bg-surface transition-colors",
-                selected ? "border-primary/60 bg-primary/[0.06]" : "border-border",
+                "flex items-center gap-2 border-b border-border bg-transparent py-1 transition-colors",
+                selected ? "border-l-2 border-l-primary pl-3" : "border-l-2 border-l-transparent pl-3",
                 connected && !loading && "hover:border-muted/50",
               )}
             >

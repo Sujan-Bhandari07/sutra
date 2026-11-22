@@ -34,6 +34,7 @@ export interface Integration {
   /** Account label shown once connected, e.g. an email or @handle. */
   account?: string;
   connectedAt?: string;
+  profile?: Record<string, unknown>;
 }
 
 /* ------------------------------------------------------------------ *

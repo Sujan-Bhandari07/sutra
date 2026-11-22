@@ -85,8 +85,20 @@ describe("agent action policy", () => {
     expect(() => validatePlannedAction({ ...plan, operation: "instagram.caption" }, ["gmail"], [])).toThrow(/not assigned/);
   });
 
+  it("registers read-only Gmail and Instagram operations", () => {
+    expect(() => validateExecutionPermission("gmail.list", ["gmail"], false)).not.toThrow();
+    expect(() => validateExecutionPermission("gmail.read", ["gmail"], false)).not.toThrow();
+    expect(() => validateExecutionPermission("gmail.thread", ["gmail"], false)).not.toThrow();
+    expect(() => validateExecutionPermission("calendar.read", ["googlecalendar"], false)).not.toThrow();
+    expect(() => validateExecutionPermission("calendar.search", ["googlecalendar"], false)).not.toThrow();
+    expect(() => validateExecutionPermission("calendar.slots", ["googlecalendar"], false)).not.toThrow();
+    expect(() => validateExecutionPermission("instagram.profile", ["instagram"], false)).not.toThrow();
+    expect(() => validateExecutionPermission("instagram.posts", ["instagram"], false)).not.toThrow();
+  });
+
   it("requires approval at the execution boundary for mutations", () => {
     expect(() => validateExecutionPermission("gmail.send", ["gmail"], false)).toThrow(/requires explicit approval/);
+    expect(() => validateExecutionPermission("gmail.forward", ["gmail"], false)).toThrow(/requires explicit approval/);
     expect(() => validateExecutionPermission("calendar.list", ["googlecalendar"], false)).not.toThrow();
     expect(() => validateExecutionPermission("gmail.send", ["gmail"], true)).not.toThrow();
   });

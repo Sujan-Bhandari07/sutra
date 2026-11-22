@@ -64,7 +64,7 @@ export function ChatWindow() {
             <span className="mb-5 flex size-12 items-center justify-center rounded-xl border border-border bg-surface text-primary">
               <LogoMark className="size-7" />
             </span>
-            <h2 className="text-balance text-2xl font-semibold tracking-tight">What should we work on?</h2>
+            <h2 className="text-balance font-editorial text-3xl tracking-tight">What should we work on?</h2>
             <p className="mt-3 max-w-md text-pretty text-sm text-secondary">
               {agent ? (
                 <>
@@ -79,7 +79,7 @@ export function ChatWindow() {
                 <li key={label}>
                   <button
                     onClick={() => void sendMessage(prompt, [])}
-                    className="flex h-full w-full items-start gap-3 rounded-xl border border-border bg-surface px-4 py-3 text-left text-sm text-secondary transition-colors hover:border-muted/50 hover:bg-elevated hover:text-foreground"
+                    className="flex h-full w-full items-start gap-3 border-b border-border px-2 py-3 text-left text-sm text-secondary transition-colors hover:text-foreground"
                   >
                     <Icon className="mt-0.5 size-4 shrink-0 text-primary" />
                     {label}

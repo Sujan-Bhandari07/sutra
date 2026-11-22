@@ -90,12 +90,12 @@ export const useAppStore = create<AppState>((set, get) => ({
   executionStatus: null,
   sidebarCollapsed: false,
   mobileNavOpen: false,
-  theme: "dark",
+  theme: "light",
 
   init: () => {
     if (!initPromise) {
       initPromise = (async () => {
-        const stored = (typeof localStorage !== "undefined" && (localStorage.getItem("sutra-theme") as ThemePreference | null)) || "dark";
+        const stored = (typeof localStorage !== "undefined" && (localStorage.getItem("sutra-theme") as ThemePreference | null)) || "light";
         set({ theme: stored });
         const user = await authService.getCurrentUser();
         if (!user) {

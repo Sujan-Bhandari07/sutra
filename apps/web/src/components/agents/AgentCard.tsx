@@ -16,7 +16,7 @@ export function AgentCard({
   onDelete: (agent: AgentRecord) => void;
 }) {
   return (
-    <article className="flex flex-col rounded-xl border border-border bg-surface p-5 transition-colors hover:border-muted/50">
+    <article className="flex flex-col border-b border-border py-5 transition-colors first:border-t">
       <div className="flex items-start gap-3">
         <AgentAvatar name={agent.name} size="lg" />
         <div className="min-w-0 flex-1">

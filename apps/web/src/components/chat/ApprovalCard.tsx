@@ -39,8 +39,8 @@ export function ApprovalCard({ id }: { id: string }) {
     finally { setBusy(false); }
   }
   return (
-    <section className="mt-3 max-w-xl rounded-xl border border-amber-400/30 bg-amber-400/[0.06] p-4" aria-label="Action approval">
-      <div className="flex items-center gap-2 text-sm font-medium"><Clock3 className="size-4 text-amber-300" /> Review this action</div>
+    <section className="mt-4 max-w-xl rounded-lg border-l-2 border-primary bg-soft-accent p-4" aria-label="Action approval">
+      <div className="flex items-center gap-2 text-sm font-medium"><Clock3 className="size-4 text-primary" /> Review this action</div>
       <p className="mt-2 text-sm">{approval?.summary ?? "Loading action details…"}</p>
       {approval && <div className="mt-3 rounded-lg bg-background/60 p-3 text-sm leading-6 text-secondary">
         {approval.action.startsWith("gmail.") && <div className="space-y-2">

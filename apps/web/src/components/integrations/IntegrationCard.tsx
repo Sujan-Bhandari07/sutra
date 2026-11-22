@@ -60,7 +60,7 @@ export function IntegrationCard({ integration }: { integration: Integration }) {
   }
 
   return (
-    <article className="rounded-xl border border-border bg-surface p-5 sm:p-6">
+    <article className="border-b border-border py-5 first:border-t sm:py-6">
       <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
         <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-border bg-elevated">
           <meta.Icon className="size-6" />
