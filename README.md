@@ -1,9 +1,9 @@
 <div align="center">
 
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:0d1117,50:1f1b3a,100:1C9C8C&height=260&section=header&text=Sutra&fontSize=76&fontColor=e6edf3&fontAlignY=36&animation=fadeIn&desc=Delegate%20everyday%20digital%20tasks%20to%20specialized%20AI%20agents&descSize=19&descAlignY=58" alt="Sutra"/>
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:0F172A,50:1E1B4B,100:06B6D4&height=260&section=header&text=Sutra&fontSize=76&fontColor=ffffff&fontAlignY=36&animation=fadeIn&desc=Delegate%20everyday%20digital%20tasks%20to%20specialized%20AI%20agents&descSize=20&descAlignY=58" alt="Sutra"/>
 
 <a href="#introduction">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=21&duration=2800&pause=900&color=56D4DD&center=true&vCenter=true&width=760&height=48&lines=Natural-language+automation+with+AI+agents;Nx+Monorepo+%7C+Next.js+%7C+NestJS+%7C+LangGraph+%7C+MCP;Calendar+%C2%B7+Email+%C2%B7+Instagram+%C2%B7+General+Chat" alt="Typing animation"/>
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=22&duration=2800&pause=900&color=38BDF8&center=true&vCenter=true&width=760&height=48&lines=Natural-language+automation+with+AI+agents;Nx+Monorepo+%7C+Next.js+%7C+NestJS+%7C+LangGraph+%7C+MCP;Calendar+%C2%B7+Email+%C2%B7+Instagram+%C2%B7+General+Chat" alt="Typing animation"/>
 </a>
 
 <br/>
@@ -30,7 +30,7 @@
 
 <br/>
 
-<img width="100%" src="https://capsule-render.vercel.app/api?type=rect&color=0:1C9C8C,50:a371f7,100:0d1117&height=3" alt="divider"/>
+<img width="100%" src="https://capsule-render.vercel.app/api?type=rect&color=0:06B6D4,50:8B5CF6,100:0F172A&height=3" alt="divider"/>
 
 </div>
 
@@ -418,8 +418,8 @@ No license has been selected for this project yet.
 
 <div align="center">
 
-<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=500&size=15&duration=3800&pause=1400&color=56D4DD&center=true&vCenter=true&width=560&height=34&lines=Sutra+%C2%B7+Natural-language+automation+through+AI+agents;Built+by+Sujan+Bhandari" alt="Footer"/>
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=500&size=15&duration=3800&pause=1400&color=38BDF8&center=true&vCenter=true&width=560&height=34&lines=Sutra+%C2%B7+Natural-language+automation+through+AI+agents;Built+by+Sujan+Bhandari" alt="Footer"/>
 
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:0d1117,50:1f1b3a,100:1C9C8C&height=120&section=footer" alt="Footer wave"/>
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:0F172A,50:1E1B4B,100:06B6D4&height=120&section=footer" alt="Footer wave"/>
 
 </div>
