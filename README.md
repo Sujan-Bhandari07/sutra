@@ -1,10 +1,16 @@
 <div align="center">
 
-# Sutra
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:0d1117,50:1f1b3a,100:1C9C8C&height=260&section=header&text=Sutra&fontSize=76&fontColor=e6edf3&fontAlignY=36&animation=fadeIn&desc=Delegate%20everyday%20digital%20tasks%20to%20specialized%20AI%20agents&descSize=19&descAlignY=58" alt="Sutra"/>
 
-**Delegate everyday digital tasks to specialized AI agents using natural language.**
+<a href="#introduction">
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=21&duration=2800&pause=900&color=56D4DD&center=true&vCenter=true&width=760&height=48&lines=Natural-language+automation+with+AI+agents;Nx+Monorepo+%7C+Next.js+%7C+NestJS+%7C+LangGraph+%7C+MCP;Calendar+%C2%B7+Email+%C2%B7+Instagram+%C2%B7+General+Chat" alt="Typing animation"/>
+</a>
+
+<br/>
 
 ![Status](https://img.shields.io/badge/STATUS-IN%20DEVELOPMENT-0d1117?style=for-the-badge&labelColor=161b22&color=21262d)
+
+<br/>
 
 ![TypeScript](https://img.shields.io/badge/TypeScript-0d1117?style=flat-square&logo=typescript&logoColor=3178C6)
 ![Next.js](https://img.shields.io/badge/Next.js-0d1117?style=flat-square&logo=nextdotjs&logoColor=white)
@@ -18,9 +24,15 @@
 ![Docker](https://img.shields.io/badge/Docker-0d1117?style=flat-square&logo=docker&logoColor=2496ED)
 ![License](https://img.shields.io/badge/License-TBD-0d1117?style=flat-square&labelColor=161b22&color=30363d)
 
-</div>
+<br/>
 
----
+[Overview](#overview) · [Features](#features) · [How It Works](#how-it-works) · [Architecture](#architecture) · [Tech Stack](#technology-stack) · [Structure](#project-structure) · [Getting Started](#getting-started) · [Status](#development-status) · [Roadmap](#roadmap)
+
+<br/>
+
+<img width="100%" src="https://capsule-render.vercel.app/api?type=rect&color=0:1C9C8C,50:a371f7,100:0d1117&height=3" alt="divider"/>
+
+</div>
 
 ## Introduction
 
@@ -128,7 +140,7 @@ Server-Sent Events (SSE) stream responses and progress updates from the backend 
 The diagram below shows the current service boundaries and request flow.
 
 ```mermaid
-%%{init: {'theme':'dark','themeVariables':{'background':'#0d1117','primaryColor':'#161b22','primaryTextColor':'#e6edf3','primaryBorderColor':'#30363d','lineColor':'#8b949e','clusterBkg':'#0d1117','clusterBorder':'#30363d','edgeLabelBackground':'#0d1117'}}}%%
+%%{init: {'theme':'dark','themeVariables':{'background':'#0d1117','primaryColor':'#161b22','primaryTextColor':'#e6edf3','primaryBorderColor':'#30363d','lineColor':'#8b949e','clusterBkg':'#0d1117','clusterBorderColor':'#30363d','edgeLabelBackground':'#0d1117'}}}%%
 flowchart TB
     subgraph Client["Frontend"]
         UI["Next.js + Tailwind CSS"]
@@ -406,6 +418,8 @@ No license has been selected for this project yet.
 
 <div align="center">
 
-**Sutra** · Natural-language automation through specialized AI agents
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=500&size=15&duration=3800&pause=1400&color=56D4DD&center=true&vCenter=true&width=560&height=34&lines=Sutra+%C2%B7+Natural-language+automation+through+AI+agents;Built+by+Sujan+Bhandari" alt="Footer"/>
+
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:0d1117,50:1f1b3a,100:1C9C8C&height=120&section=footer" alt="Footer wave"/>
 
 </div>
